@@ -76,5 +76,5 @@ Følgende scripts er tilgjengelige i dette prosjektet:
 * **Hovedfunksjonalitet:**
   - Matcher alltid (`isMatch() { return true; }`), også i iframes der Sourcepoint-boksen ligger.
   - Finner og klikker «Godta alle» (Sourcepoint `sp_choice_type_11` eller tekstsøk) i hovedvinduet og i iframes.
-  - Venter til samtykkeboksen er borte, låser opp scrolling og ruller til bunnen til sidehøyden ikke vokser lenger.
+  - Venter til samtykkeboksen er borte, låser opp scrolling og ruller nedover med samme algoritme som Browsertrix sin egen autoscroll (små steg, stopper når posisjonen ikke endres).
   - Samler ikke inn lenker.
