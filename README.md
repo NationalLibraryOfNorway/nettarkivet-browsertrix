@@ -70,11 +70,21 @@ Følgende scripts er tilgjengelige i dette prosjektet:
   - Ekstraherer alle avdekkede kategorier, seksjoner og emnelenker i menyen og legger dem til i Browsertrix' crawl-kø (`ctx.Lib.addLink`).
 
 
-### 9. Schibsted Consent Behavior (SchibstedConsentBehavior)
-* **Fil:** `schibsted-consent.js`
-* **Mål:** Godta samtykkeboksen og rulle til bunnen på Schibsted-nettsteder (VG, Aftenposten, E24, BT, Aftenbladet m.fl.). Settes kun opp der det er behov.
+### 9. Polaris Personalia Behavior (PolarisPersonaliaBehavior)
+* **Fil:** `polaris-personalia.js`
+* **Mål:** Innhøsting av personalia-innlegg (Folk-sider) på Polaris Media-nettaviser.
 * **Hovedfunksjonalitet:**
-  - Matcher alltid (`isMatch() { return true; }`), også i iframes der Sourcepoint-boksen ligger.
-  - Finner og klikker «Godta alle» (Sourcepoint `sp_choice_type_11` eller tekstsøk) i hovedvinduet og i iframes.
-  - Venter til samtykkeboksen er borte, låser opp scrolling og ruller nedover med samme algoritme som Browsertrix sin egen autoscroll (små steg, stopper når posisjonen ikke endres).
+  - Fjerner samtykke-overlays og låser opp scrolling.
+  - Ruller og verifiserer scrolling slik at innhold lastes stabilt.
+  - Finner personalia-lenker, sørger for at de finnes som `<a href>` i DOM-en, og legger dem til i Browsertrix' crawl-kø (unngår duplikater).
+
+### 10. Schibsted Consent Behavior (SchibstedConsentBehavior)
+* **Fil:** `schibsted-consent.js`
+* **Mål:** Godta samtykkeboksen og rulle gjennom siden på Schibsted-nettsteder (VG, Aftenposten, E24, BT, Aftenbladet, Finn m.fl.). Settes kun opp der det er behov.
+* **Hovedfunksjonalitet:**
+  - Matcher alltid (`isMatch() { return true; }`) og kjører også i iframes, siden Sourcepoint-boksen ligger i en iframe (f.eks. `cmp.vg.no`).
+  - I iframen: finner og klikker «Godta alle» (Sourcepoint `sp_choice_type_11` eller tekstsøk), med opptil ca. 10 sekunder ventetid.
+  - I hovedvinduet: venter til samtykkeboksen er borte, låser opp scrolling og ruller nedover med samme algoritme som Browsertrix sin egen autoscroll (steg på maks 30 px hvert 75. ms, adaptiv ventetid, stopper når posisjonen ikke endres eller URL-stien endres).
+  - Rullingen kan ta 1–2 minutter på lange forsider (testet på vg.no og e24.no).
   - Samler ikke inn lenker.
+  - Testet mot bl.a. vg.no, aftenposten.no, e24.no, bt.no, aftenbladet.no, godt.no, tek.no, finn.no, dagbladet.no, aftonbladet.se, svd.se, omni.se, blocket.se, ap.no og sa.no. Fungerte ikke på bilbasen.dk og dba.dk.
