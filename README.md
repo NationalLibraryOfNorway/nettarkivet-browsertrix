@@ -69,3 +69,11 @@ Følgende scripts er tilgjengelige i dette prosjektet:
   - Finner og klikker på hoved-hamburgermenyen øverst til høyre (`button.menu-icon.main`).
   - Ekstraherer alle avdekkede kategorier, seksjoner og emnelenker i menyen og legger dem til i Browsertrix' crawl-kø (`ctx.Lib.addLink`).
 
+
+### 9. Schibsted Consent Behavior (SchibstedConsentBehavior)
+* **Fil:** `schibsted-consent.js`
+* **Mål:** Kun å godta samtykkeboksen på Schibsted-nettsteder (VG, Aftenposten, E24, BT, Aftenbladet m.fl.). Settes kun opp der det er behov.
+* **Hovedfunksjonalitet:**
+  - Matcher alltid (`isMatch() { return true; }`), også i iframes der Sourcepoint-boksen ligger.
+  - Finner og klikker «Godta alle» (Sourcepoint `sp_choice_type_11` eller tekstsøk) i hovedvinduet og i iframes.
+  - Gjør ingenting annet (ingen scrolling, ingen lenkeinnsamling).
