@@ -92,23 +92,56 @@ class SchibstedConsentBehavior {
       el.classList.remove("sp-message-open");
     });
 
-    await sleep(1000);
+    // Autoscroll, ported from Browsertrix' built-in Autoscroll behavior (scrollDown):
+    // small steps at a fixed interval, adaptive wait for new content, and stop when
+    // the position no longer changes.
+    var scrollElem = document.scrollingElement || document.body;
+    var origPath = document.location.pathname;
+    var scrollInc = Math.min(scrollElem.clientHeight * 0.1, 30);
+    var interval = 75;
 
-    // Autoscroll until the page height stops growing
-    var lastHeight = document.documentElement.scrollHeight;
-    var unchanged = 0;
-    for (var s = 0; s < 100; s++) {
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
-      ctx.state.scrolls++;
-      await sleep(1500);
+    var currPos = function () { return Math.round(window.scrollY + window.innerHeight); };
+    var canScrollMore = function () {
+      return currPos() < Math.max(scrollElem.clientHeight, scrollElem.scrollHeight);
+    };
+    var waitUntil = async function (pred, pollMs) {
+      while (!pred()) await sleep(pollMs);
+    };
 
-      var newHeight = document.documentElement.scrollHeight;
-      if (newHeight === lastHeight) {
-        if (++unchanged >= 3) break;
-      } else {
-        unchanged = 0;
+    var lastScrollHeight = scrollElem.scrollHeight;
+    var lastPos = -1;
+    var samePos = 0;
+    var segments = 1;
+    var elapsedWait = 0;
+
+    while (canScrollMore()) {
+      if (document.location.pathname !== origPath) break;
+
+      if (scrollElem.scrollHeight > lastScrollHeight) {
+        segments++;
+        lastScrollHeight = scrollElem.scrollHeight;
       }
-      lastHeight = newHeight;
+
+      window.scrollBy({ top: scrollInc, left: 0, behavior: "auto" });
+      await sleep(interval);
+
+      if (segments === 1) {
+        elapsedWait = 2.0;
+      } else {
+        var waitMs = elapsedWait / (segments - 1);
+        var start = Date.now();
+        await Promise.race([waitUntil(canScrollMore, interval), sleep(waitMs)]);
+        elapsedWait += (Date.now() - start) * 2;
+      }
+
+      var pos = currPos();
+      if (pos === lastPos) {
+        if (++samePos >= 2) break;
+      } else {
+        samePos = 0;
+      }
+      lastPos = pos;
+      ctx.state.scrolls++;
     }
     yield ctx.Lib.getState(ctx, "Rulling fullført.", "scrolls");
   }
