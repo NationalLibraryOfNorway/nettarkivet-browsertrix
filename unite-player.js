@@ -44,6 +44,20 @@ class UnitePlayerBehavior {
       el.style.setProperty("position", "static", "important");
     });
 
+    // 1b. Make sure the Mux Player bundle from jsDelivr is archived. grenda.no loads two
+    // player builds; which one wins is a race. The build from cdn.unite.as/cdn.mentormedier.no
+    // loads mux-player from jsDelivr, the one from cdn.grenda.no loads its own copy. If only
+    // the latter wins during the crawl, replay can end up using the former and fail with
+    // "Failed to load Mux Player script" because the jsDelivr file was never recorded.
+    var MUX_PLAYER_URL = "https://cdn.jsdelivr.net/npm/@mux/mux-player@latest/dist/mux-player.js";
+    try {
+      var muxResp = await fetch(MUX_PLAYER_URL);
+      await muxResp.arrayBuffer(); // read the full body so it is recorded
+      yield ctx.Lib.getState(ctx, "Hentet mux-player fra jsDelivr (" + muxResp.status + ").", "players");
+    } catch (e) {
+      yield ctx.Lib.getState(ctx, "Kunne ikke hente mux-player fra jsDelivr: " + e, "players");
+    }
+
     // 2. Find players (unite-player renders into its shadow root only when visible).
     var players = Array.prototype.slice.call(document.querySelectorAll("unite-player"));
     ctx.state.players = players.length;
